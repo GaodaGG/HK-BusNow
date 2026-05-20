@@ -196,4 +196,11 @@ public class StopBottomSheetDialog extends BottomSheetDialogFragment {
             if (view.isOpen()) view.updateTime(view.getContext(), true);
         }
     }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+        mStops.clear();
+    }
 }
