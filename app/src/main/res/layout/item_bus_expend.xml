@@ -25,14 +25,25 @@
             app:headline="@{data.headline, default = Headline}"
             app:context="@{data.context, default = Supporting}" />
 
-        <LinearLayout
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dialog_time_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="43.5dp"
             android:layout_marginBottom="16dp"
             android:minHeight="88dp"
-            android:orientation="vertical" />
+            android:nestedScrollingEnabled="false" />
+
+        <TextView
+            android:id="@+id/dialog_time_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="43.5dp"
+            android:layout_marginBottom="16dp"
+            android:minHeight="88dp"
+            android:gravity="center_vertical"
+            android:text="已无预定班次"
+            android:visibility="gone" />
 
     </merge>
 

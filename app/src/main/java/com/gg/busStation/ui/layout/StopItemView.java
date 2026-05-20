@@ -16,14 +16,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.gg.busStation.R;
 import com.gg.busStation.data.bus.ETA;
 import com.gg.busStation.data.layout.ListItemData;
 import com.gg.busStation.data.layout.StopItemData;
@@ -94,11 +93,31 @@ public class StopItemView extends LinearLayout {
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
+        binding.dialogTimeList.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+        binding.dialogTimeList.setAdapter(new ETAAdapter());
+        binding.dialogTimeList.setNestedScrollingEnabled(false);
+
         // 设置点击监听器来处理展开/收起
         setOnClickListener(view -> {
             if (!isOpen) getETA(context, view);
             toggle();
         });
+    }
+
+    private ETAAdapter getEtaAdapter() {
+        return (ETAAdapter) binding.dialogTimeList.getAdapter();
+    }
+
+    private void showEmptyState(String message) {
+        binding.dialogTimeList.setVisibility(GONE);
+        binding.dialogTimeEmpty.setVisibility(VISIBLE);
+        binding.dialogTimeEmpty.setText(message);
+    }
+
+    private void showEtaList(List<ETAAdapter.ETAItem> items) {
+        binding.dialogTimeEmpty.setVisibility(GONE);
+        binding.dialogTimeList.setVisibility(VISIBLE);
+        getEtaAdapter().submitList(items);
     }
 
     @Override
@@ -163,17 +182,15 @@ public class StopItemView extends LinearLayout {
 
             ETAView[] etas = data.getEtas();
             if (etas == null) {
-                TextView textView = new TextView(binding.getRoot().getContext());
-                textView.setText("已无预定班次");
-                binding.dialogTimeList.removeAllViews();
-                binding.dialogTimeList.addView(textView);
+                showEmptyState("已无预定班次");
                 return;
             }
 
+            List<ETAAdapter.ETAItem> items = new ArrayList<>();
             for (ETAView eta : etas) {
-                if (eta.getParent() != null) ((ViewGroup) eta.getParent()).removeView(eta);
-                binding.dialogTimeList.addView(eta);
+                items.add(new ETAAdapter.ETAItem(eta.getTime(), eta.getRmk(), eta.getCo()));
             }
+            showEtaList(items);
 
             getLayoutParams().height = openHeight;
         } else {
@@ -190,28 +207,18 @@ public class StopItemView extends LinearLayout {
         }
 
         updateCounter++;
-
-        LinearLayout timeList = findViewById(R.id.dialog_time_list);
-        for (int i = 0; i < timeList.getChildCount(); i++) {
-            View child = timeList.getChildAt(i);
-            if (child instanceof ETAView etaView) {
-                etaView.updateTime();
-            }
-        }
+        getEtaAdapter().updateTimes();
     }
 
     public void getETA(Context context, View view) {
         Handler mainHandler = new Handler(Looper.getMainLooper());
         StopItemData data = binding.getData();
-        LinearLayout timeList = view.findViewById(R.id.dialog_time_list);
         String currentTag = data.getRouteId() + "_" + data.getStopSeq();
 
         AppExecutors.diskIO().execute(() -> {
             Company company = CompanyManager.getCompanyInstance(data.getCo());
             if (company == null) {
-                TextView textView = new TextView(context);
-                textView.setText("暂未适配该公司到站时间\n目前仅供查看路线");
-                mainHandler.post(() -> timeList.addView(textView));
+                mainHandler.post(() -> showEmptyState("暂未适配该公司到站时间\n目前仅供查看路线"));
                 return;
             }
 
@@ -228,35 +235,24 @@ public class StopItemView extends LinearLayout {
             lastEtaList = new ArrayList<>(etas);
 
             if (etas.isEmpty()) {
-                mainHandler.post(() -> {
-                    timeList.removeAllViews();
-                    TextView textView = new TextView(context);
-                    textView.setText("已无预定班次");
-                    timeList.addView(textView);
-                });
+                mainHandler.post(() -> showEmptyState("已无预定班次"));
                 return;
             }
 
+            List<ETAAdapter.ETAItem> items = new ArrayList<>();
             ArrayList<ETAView> etaViews = new ArrayList<>();
             int size = Math.min(etas.size(), 3);
             for (int i = 0; i < size; i++) {
                 ETA eta = etas.get(i);
                 long time = BusDataManager.getMinutesRemaining(eta.getTime());
-                ETAView etaView = new ETAView(context, (int) time, eta.getRmk("zh_CN"), CompanyManager.getCompanyByCode(eta.getCo()).getName("zh_CN"));
-                etaViews.add(etaView);
-
-                LayoutParams layoutParams = (LayoutParams) etaView.getLayoutParams();
-                layoutParams.bottomMargin = Tools.dp2px(context, 4);
-                etaView.setLayoutParams(layoutParams);
+                String rmk = eta.getRmk("zh_CN");
+                String coName = CompanyManager.getCompanyByCode(eta.getCo()).getName("zh_CN");
+                items.add(new ETAAdapter.ETAItem((int) time, rmk, coName));
+                etaViews.add(new ETAView(context, (int) time, rmk, coName));
             }
             data.setEtas(etaViews.toArray(new ETAView[0]));
 
-            mainHandler.post(() -> {
-                timeList.removeAllViews();
-                for (ETAView etaView : etaViews) {
-                    timeList.addView(etaView);
-                }
-            });
+            mainHandler.post(() -> showEtaList(items));
         });
     }
 
@@ -319,9 +315,81 @@ public class StopItemView extends LinearLayout {
 
     /**
      * 获取绑定的站点数据
+     *
      * @return StopItemData
      */
     public StopItemData getStopData() {
         return binding.getData();
+    }
+
+    private static class ETAAdapter extends RecyclerView.Adapter<ETAAdapter.ViewHolder> {
+        private final List<ETAItem> items = new ArrayList<>();
+
+        static class ETAItem {
+            int time;
+            String rmk;
+            String co;
+
+            ETAItem(int time, String rmk, String co) {
+                this.time = time;
+                this.rmk = rmk;
+                this.co = co;
+            }
+        }
+
+        static class ViewHolder extends RecyclerView.ViewHolder {
+            ETAView etaView;
+
+            ViewHolder(ETAView view) {
+                super(view);
+                this.etaView = view;
+            }
+        }
+
+        void submitList(List<ETAItem> newItems) {
+            items.clear();
+            if (newItems != null) {
+                items.addAll(newItems);
+            }
+            notifyDataSetChanged();
+        }
+
+        void updateTimes() {
+            boolean changed = false;
+            for (int i = items.size() - 1; i >= 0; i--) {
+                ETAItem item = items.get(i);
+                item.time--;
+                if (item.time < -1) {
+                    items.remove(i);
+                    changed = true;
+                }
+            }
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            ETAView view = new ETAView(parent.getContext(), 1, "", "");
+            RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            layoutParams.bottomMargin = Tools.dp2px(parent.getContext(), 4);
+            view.setLayoutParams(layoutParams);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            ETAItem item = items.get(position);
+            holder.etaView.setVisibility(VISIBLE);
+            holder.etaView.bind(item.time, item.rmk, item.co);
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
     }
 }

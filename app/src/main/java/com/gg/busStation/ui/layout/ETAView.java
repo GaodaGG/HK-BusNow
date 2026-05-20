@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -59,10 +58,41 @@ public class ETAView extends LinearLayout {
         addView(textView);
     }
 
+    public int getTime() {
+        return time;
+    }
+
+    public String getRmk() {
+        return rmk;
+    }
+
+    public String getCo() {
+        return co;
+    }
+
+    public void bind(int time, String rmk, String co) {
+        this.time = time;
+        if (time > 0) {
+            if (binding == null || getChildCount() == 0) {
+                removeAllViews();
+                initView(getContext(), time, rmk, co);
+            } else {
+                binding.dialogEtaTime.setVisibility(VISIBLE);
+                binding.dialogEtaTime.setText(String.valueOf(time));
+                binding.dialogEtaRmk.setText(rmk);
+                binding.dialogEtaCo.setText(co);
+            }
+        } else if (time == 0) {
+            removeAllViews();
+            initView(getContext(), rmk, co);
+        }
+        setVisibility(VISIBLE);
+    }
+
     public void updateTime() {
         time--;
         if (time == -1) {
-            ((ViewGroup)getParent()).removeView(this);
+            setVisibility(GONE);
             return;
         }
 
