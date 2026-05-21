@@ -130,8 +130,8 @@ public class SearchFragment extends Fragment {
 
             MainAdapter adapter = (MainAdapter) binding.busListView.getAdapter();
             if (adapter != null) {
-                // TODO 直接在数据库进行操作
-                AppExecutors.mainThread().execute(() -> adapter.submitList(BusDataManager.featuresToListItemData(features, new RouteDAOImpl(database))));
+                List<ListItemData> listData = BusDataManager.featuresToListItemData(features, new RouteDAOImpl(database));
+                AppExecutors.mainThread().execute(() -> adapter.submitList(listData));
             }
         });
     }
