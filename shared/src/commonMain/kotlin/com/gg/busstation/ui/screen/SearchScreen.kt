@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gg.busstation.ui.component.BusRouteItem
 import com.gg.busstation.ui.component.SearchKeyboard
 import com.gg.busstation.viewmodel.SearchUiState
@@ -23,58 +25,69 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Suppress("LocalVariableName")
 @Composable
-fun SearchScreen() {
+fun SearchScreen(
+    onItemClick: (com.gg.busstation.data.model.ListItemData) -> Unit
+) {
     val viewModel: SearchViewModel = koinViewModel()
     val _uiState by viewModel.uiState.collectAsState()
     val uiState = _uiState
     val query by viewModel.query.collectAsState()
+    val validChars by viewModel.validChars.collectAsState()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
         TextField(
             value = query,
-            onValueChange = viewModel::onQueryChange,
-            label = { Text("Search route") },
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Search for a route") },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         )
 
-        when (uiState) {
-            is SearchUiState.Empty -> {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Enter route number to search")
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when (val state = uiState) {
+                is SearchUiState.Empty -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            // TODO: error_48px icon
+                            Text(
+                                text = "Click keyboard to search",
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
                 }
-            }
 
-            is SearchUiState.Results -> {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                ) {
-                    items(uiState.items, key = { "${it.routeId}_${it.routeSeq}" }) { item ->
-                        BusRouteItem(
-                            item = item,
-                            onClick = { /* TODO: show bottom sheet */ },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                is SearchUiState.Results -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(state.items, key = { "${it.routeId}_${it.routeSeq}" }) { item ->
+                            BusRouteItem(
+                                item = item,
+                                onClick = { onItemClick(item) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }
         }
 
         SearchKeyboard(
-            onKeyClick = viewModel::onQueryChange,
+            onKeyClick = viewModel::onKeyClick,
             currentText = query,
+            validChars = validChars,
             modifier = Modifier.fillMaxWidth()
         )
     }

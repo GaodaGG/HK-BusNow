@@ -5,8 +5,8 @@ import com.gg.busstation.data.model.ListItemData
 import com.gg.busstation.data.model.Route
 import com.gg.busstation.data.repository.CompanyRepository
 import com.gg.busstation.feature.CompanyManager
-import com.gg.busstation.feature.FeatureManager
 import com.gg.busstation.feature.FareManager
+import com.gg.busstation.feature.FeatureManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -17,8 +17,16 @@ import java.util.concurrent.TimeUnit
 
 sealed class InitProgress {
     data object Start : InitProgress()
-    data class Progress(val current: Int, val total: Int, val tip: String) : InitProgress()
-    data class Finish(val success: Boolean) : InitProgress()
+
+    data class Progress(
+        val current: Int,
+        val total: Int,
+        val tip: String,
+    ) : InitProgress()
+
+    data class Finish(
+        val success: Boolean,
+    ) : InitProgress()
 }
 
 class BusDataManager(
@@ -26,37 +34,51 @@ class BusDataManager(
     private val companyManager: CompanyManager,
     private val featureManager: FeatureManager,
     private val fareManager: FareManager,
-    private val companyRepository: CompanyRepository
+    private val companyRepository: CompanyRepository,
 ) {
-    fun initData(updateNow: Boolean): Flow<InitProgress> = flow {
-        emit(InitProgress.Start)
+    fun initData(updateNow: Boolean): Flow<InitProgress> =
+        flow {
+            println("[BusDataManager] initData start, updateNow=$updateNow")
+            emit(InitProgress.Start)
 
-        if (!updateNow) {
-            val lastUpdateTime = settingsManager.getLastUpdateTime()
-            val updateDataCycleTime = settingsManager.getUpdateDataCycleTime()
-            if (settingsManager.isInit() && System.currentTimeMillis() <= lastUpdateTime + updateDataCycleTime) {
-                emit(InitProgress.Finish(true))
-                return@flow
+            if (!updateNow) {
+                val lastUpdateTime = settingsManager.getLastUpdateTime()
+                val updateDataCycleTime = settingsManager.getUpdateDataCycleTime()
+                val isInit = settingsManager.isInit()
+                println("[BusDataManager] skip check: isInit=$isInit, lastUpdate=$lastUpdateTime, cycle=$updateDataCycleTime")
+                if (isInit && System.currentTimeMillis() <= lastUpdateTime + updateDataCycleTime) {
+                    println("[BusDataManager] skip init — within update cycle")
+                    emit(InitProgress.Finish(true))
+                    return@flow
+                }
             }
-        }
 
-        val max = 2
+            val max = 2
 
-        companyManager.saveCompanies(companyRepository)
+            println("[BusDataManager] saving companies...")
+            companyManager.saveCompanies(companyRepository)
+            println("[BusDataManager] companies saved")
 
-        emit(InitProgress.Progress(0, max, "Fetching bus data..."))
-        featureManager.syncFeatures()
+            emit(InitProgress.Progress(0, max, "Fetching bus data..."))
+            println("[BusDataManager] syncing features...")
+            featureManager.syncFeatures()
+            println("[BusDataManager] features synced")
 
-        emit(InitProgress.Progress(1, max, "Fetching fare data..."))
-        fareManager.saveFares()
+            emit(InitProgress.Progress(1, max, "Fetching fare data..."))
+            println("[BusDataManager] saving fares...")
+            fareManager.saveFares()
+            println("[BusDataManager] fares saved")
 
-        emit(InitProgress.Progress(max, max, "Done"))
-        settingsManager.setInit(true)
-        settingsManager.setLastUpdateTime(System.currentTimeMillis())
-        emit(InitProgress.Finish(true))
-    }.catch {
-        emit(InitProgress.Finish(false))
-    }.flowOn(Dispatchers.IO)
+            emit(InitProgress.Progress(max, max, "Done"))
+            settingsManager.setInit(true)
+            settingsManager.setLastUpdateTime(System.currentTimeMillis())
+            println("[BusDataManager] initData finished successfully")
+            emit(InitProgress.Finish(true))
+        }.catch { e ->
+            println("[BusDataManager] initData FAILED: ${e::class.simpleName}: ${e.message}")
+            e.printStackTrace()
+            emit(InitProgress.Finish(false))
+        }.flowOn(Dispatchers.IO)
 
     companion object {
         fun getMinutesRemaining(targetDate: Date): Long {
@@ -70,18 +92,17 @@ class BusDataManager(
         fun featuresToListItemData(
             features: List<Feature>,
             routeSeqMap: Map<Int, List<Int>>,
-            language: String
-        ): List<ListItemData> {
-            return features.flatMap { feature ->
-                val seqs = routeSeqMap[feature.routeId] ?: emptyList()
+            language: String,
+        ): List<ListItemData> =
+            features.distinctBy { it.routeId }.flatMap { feature ->
+                val seqs = routeSeqMap[feature.routeId]?.distinct() ?: emptyList()
                 seqs.map { seq -> createListItemData(feature, seq, language) }
             }
-        }
 
         fun routesToListItemData(
             routes: List<Route>,
             features: List<Feature>,
-            language: String
+            language: String,
         ): List<ListItemData> {
             if (routes.isEmpty()) return emptyList()
             val featureMap = features.associateBy { it.routeId }
@@ -92,14 +113,33 @@ class BusDataManager(
             }
         }
 
-        private fun createListItemData(feature: Feature, bound: Int, language: String): ListItemData {
-            val start = if (bound == FeatureManager.OUTBOUND) feature.getStartName(language) else feature.getEndName(language)
-            val end = if (bound == FeatureManager.OUTBOUND) feature.getEndName(language) else feature.getStartName(language)
-            val headline = buildString {
-                append(start)
-                if (length > 20) append(" ->\n") else append(" -> ")
-                append(end)
-            }
+        private fun createListItemData(
+            feature: Feature,
+            bound: Int,
+            language: String,
+        ): ListItemData {
+            val start =
+                if (bound == FeatureManager.OUTBOUND) {
+                    feature.getStartName(language)
+                } else {
+                    feature.getEndName(
+                        language,
+                    )
+                }
+            val end =
+                if (bound == FeatureManager.OUTBOUND) {
+                    feature.getEndName(language)
+                } else {
+                    feature.getStartName(
+                        language,
+                    )
+                }
+            val headline =
+                buildString {
+                    append(start)
+                    if (length > 20) append(" ->\n") else append(" -> ")
+                    append(end)
+                }
             val companyEnum = CompanyManager.getCompanyByCode(feature.companyCode ?: "")
             return ListItemData(
                 routeId = feature.routeId,
@@ -109,7 +149,7 @@ class BusDataManager(
                 context = "",
                 routeSeq = bound,
                 serviceType = feature.serviceMode,
-                tips = companyEnum.getName(language)
+                tips = companyEnum.getName(language),
             )
         }
     }

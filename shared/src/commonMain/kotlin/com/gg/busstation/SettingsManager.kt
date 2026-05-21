@@ -32,10 +32,32 @@ class SettingsManager(private val settings: Settings) {
         return cycleD.toLongOrNull()?.times(24 * 60 * 60 * 1000) ?: 7 * 24 * 60 * 60 * 1000
     }
 
+    fun setUpdateDataCycle(days: Long) {
+        settings.putString(KEY_UPDATE_DATA_CYCLE, days.toString())
+    }
+
+    fun isSystemThemeColor(): Boolean {
+        return settings.getBoolean(KEY_SYSTEM_THEME_COLOR, false)
+    }
+
+    fun setSystemThemeColor(enabled: Boolean) {
+        settings.putBoolean(KEY_SYSTEM_THEME_COLOR, enabled)
+    }
+
+    fun getDarkTheme(): String {
+        return settings.getString(KEY_DARK_THEME, "auto")
+    }
+
+    fun setDarkTheme(value: String) {
+        settings.putString(KEY_DARK_THEME, value)
+    }
+
     companion object {
         private const val KEY_IS_INIT = "isInit"
         private const val KEY_LAST_UPDATE_TIME = "settings_update_data_lastUpdateTime"
         private const val KEY_AUTO_UPDATE_APP = "settings_update_app"
         private const val KEY_UPDATE_DATA_CYCLE = "settings_update_data_cycle"
+        private const val KEY_SYSTEM_THEME_COLOR = "settings_system_theme"
+        private const val KEY_DARK_THEME = "settings_dark_theme"
     }
 }

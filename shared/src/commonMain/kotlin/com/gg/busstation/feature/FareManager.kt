@@ -10,7 +10,9 @@ import io.ktor.client.statement.bodyAsText
 class FareManager(private val fareRepository: FareRepository) {
 
     suspend fun saveFares() {
+        println("[FareManager] fetching $DATA_URL")
         val responseText = KtorClient.client.get(DATA_URL).bodyAsText()
+        println("[FareManager] response length=${responseText.length}")
         val lines = responseText.lineSequence()
 
         var lastRouteId = -1
@@ -20,6 +22,7 @@ class FareManager(private val fareRepository: FareRepository) {
         var lastPickStop = -1
         val routeFare = StringBuilder()
 
+        var insertedCount = 0
         var isFirstLine = true
         for (line in lines) {
             if (isFirstLine) {
@@ -62,6 +65,7 @@ class FareManager(private val fareRepository: FareRepository) {
                     routeFare.append(startPickStop).append("-").append(lastPickStop)
                         .append(",").append(lastFare)
                     fareRepository.insert(FareEntity(lastRouteId, lastBound, routeFare.toString()))
+                    insertedCount++
                 }
 
                 routeFare.setLength(0)
@@ -88,7 +92,9 @@ class FareManager(private val fareRepository: FareRepository) {
             routeFare.append(startPickStop).append("-").append(lastPickStop)
                 .append(",").append(lastFare)
             fareRepository.insert(FareEntity(lastRouteId, lastBound, routeFare.toString()))
+            insertedCount++
         }
+        println("[FareManager] inserted $insertedCount fare records")
     }
 
     suspend fun getFares(route: Route, stopCount: Int): Array<String> {

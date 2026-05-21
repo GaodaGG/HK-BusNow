@@ -18,7 +18,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.gg.busStation"
+        applicationId = "com.gg.busStation.compose"
         minSdk = 28
         targetSdk = 37
         versionCode = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")).toInt()
@@ -52,7 +52,8 @@ android {
             keyPassword = keystoreProperties.getProperty("keyPassword")
             storeFile =
                 file(
-                    System.getenv("CI_KEYSTORE_PATH") ?: keystoreProperties.getProperty("storeFile"),
+                    System.getenv("CI_KEYSTORE_PATH")
+                        ?: keystoreProperties.getProperty("storeFile"),
                 )
             storePassword = keystoreProperties.getProperty("storePassword")
             enableV2Signing = true
@@ -84,8 +85,8 @@ android {
     }
 
     buildFeatures {
-        dataBinding = true
-        viewBinding = true
+        dataBinding = false
+        viewBinding = false
     }
 
     lint {
@@ -96,21 +97,8 @@ android {
 dependencies {
     implementation(project(":shared"))
 
-    implementation(libs.markwon)
-    implementation(libs.baidumapsdk.util)
-    implementation(libs.baidumapsdk.location)
-    implementation(libs.gson)
-    implementation(libs.okhttp)
-    implementation(libs.preference.ktx)
-    implementation(libs.appcompat)
-    implementation(libs.material)
-    implementation(libs.navigation.fragment)
-    implementation(libs.navigation.ui)
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)
-
-    compileOnly(libs.lombok)
-    annotationProcessor(libs.lombok)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

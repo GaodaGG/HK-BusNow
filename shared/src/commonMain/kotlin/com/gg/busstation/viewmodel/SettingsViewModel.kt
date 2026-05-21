@@ -14,8 +14,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
-    val autoUpdateApp: Boolean = true,
+    val systemThemeColor: Boolean = false,
+    val darkTheme: String = "auto",
     val updateDataCycleDays: Long = 7,
+    val autoUpdateApp: Boolean = true,
     val isUpdatingData: Boolean = false
 )
 
@@ -26,8 +28,10 @@ class SettingsViewModel(
 
     private val _uiState = MutableStateFlow(
         SettingsUiState(
-            autoUpdateApp = settingsManager.isAutoUpdateApp(),
-            updateDataCycleDays = settingsManager.getUpdateDataCycleTime() / (24 * 60 * 60 * 1000)
+            systemThemeColor = settingsManager.isSystemThemeColor(),
+            darkTheme = settingsManager.getDarkTheme(),
+            updateDataCycleDays = settingsManager.getUpdateDataCycleTime() / (24 * 60 * 60 * 1000),
+            autoUpdateApp = settingsManager.isAutoUpdateApp()
         )
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -47,13 +51,23 @@ class SettingsViewModel(
         }
     }
 
-    fun setAutoUpdateApp(enabled: Boolean) {
-        settingsManager.setUpdateApp(enabled)
-        _uiState.value = _uiState.value.copy(autoUpdateApp = enabled)
+    fun setSystemThemeColor(enabled: Boolean) {
+        settingsManager.setSystemThemeColor(enabled)
+        _uiState.value = _uiState.value.copy(systemThemeColor = enabled)
+    }
+
+    fun setDarkTheme(value: String) {
+        settingsManager.setDarkTheme(value)
+        _uiState.value = _uiState.value.copy(darkTheme = value)
     }
 
     fun setUpdateDataCycle(days: Long) {
-        // multiplatform-settings 没有直接存储字符串的方法，这里暂不实现持久化
+        settingsManager.setUpdateDataCycle(days)
         _uiState.value = _uiState.value.copy(updateDataCycleDays = days)
+    }
+
+    fun setAutoUpdateApp(enabled: Boolean) {
+        settingsManager.setUpdateApp(enabled)
+        _uiState.value = _uiState.value.copy(autoUpdateApp = enabled)
     }
 }

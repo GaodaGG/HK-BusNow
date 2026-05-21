@@ -23,7 +23,7 @@ interface RouteDao {
     @Query("SELECT routeSeq FROM routes WHERE routeId = :routeId GROUP BY routeSeq")
     suspend fun getRouteSeq(routeId: Int): List<Int>
 
-    @Query("SELECT routeId, routeSeq FROM routes WHERE routeId IN (:routeIds)")
+    @Query("SELECT routeId, routeSeq FROM routes WHERE routeId IN (:routeIds) GROUP BY routeId, routeSeq")
     suspend fun getRouteSeqs(routeIds: List<Int>): List<RouteSeq>
 }
 

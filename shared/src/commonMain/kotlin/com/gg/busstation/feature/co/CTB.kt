@@ -6,8 +6,11 @@ import com.gg.busstation.network.KtorClient
 import com.gg.busstation.network.StopReference
 
 class CTB : Company {
-
-    override suspend fun getETA(routeName: String, routeSeq: Int, stopSeq: Int): List<ETA> {
+    override suspend fun getETA(
+        routeName: String,
+        routeSeq: Int,
+        stopSeq: Int,
+    ): List<ETA> {
         val stop = getStopId(routeName, routeSeq, stopSeq)
         val url = "$ROUTE_AND_STOP_TO_ETA_URL$stop/$routeName"
         val response: DataWrapper<List<ETA>> = KtorClient.get(url)
@@ -15,7 +18,11 @@ class CTB : Company {
         return response.data.filter { !it.time.isNullOrEmpty() && it.dir == bound }
     }
 
-    override suspend fun getStopId(routeName: String, routeSeq: Int, stopSeq: Int): String {
+    override suspend fun getStopId(
+        routeName: String,
+        routeSeq: Int,
+        stopSeq: Int,
+    ): String {
         val bound = if (routeSeq == 2) "inbound" else "outbound"
         val url = "$ROUTE_TO_STOP_URL$routeName/$bound"
         val response: DataWrapper<List<StopReference>> = KtorClient.get(url)

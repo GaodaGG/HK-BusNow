@@ -7,6 +7,8 @@ import com.gg.busstation.data.mapper.toFeature
 import com.gg.busstation.data.model.ListItemData
 import com.gg.busstation.data.repository.FeatureRepository
 import com.gg.busstation.data.repository.RouteRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +23,7 @@ sealed class SearchUiState {
     data class Results(val items: List<ListItemData>) : SearchUiState()
 }
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val featureRepository: FeatureRepository,
     private val routeRepository: RouteRepository
@@ -48,7 +51,28 @@ class SearchViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState.Empty)
 
+    val validChars: StateFlow<List<String>> = _query
+        .debounce(50)
+        .flatMapLatest { query ->
+            flow {
+                val index = query.length + 1
+                val chars = featureRepository.getNthCharacters(query, index, "")
+                emit(chars)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun onQueryChange(query: String) {
         _query.value = query
+    }
+
+    fun onKeyClick(key: String) {
+        val current = _query.value
+        val newText = when (key) {
+            "delete" -> ""
+            "backspace" -> if (current.isEmpty()) "" else current.dropLast(1)
+            else -> current + key
+        }
+        _query.value = newText
     }
 }

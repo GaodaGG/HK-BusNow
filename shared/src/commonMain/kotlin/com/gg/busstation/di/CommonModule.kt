@@ -14,11 +14,13 @@ import com.gg.busstation.feature.CompanyManager
 import com.gg.busstation.feature.FareManager
 import com.gg.busstation.feature.FeatureManager
 import com.gg.busstation.platform.PlatformDatabaseBuilder
+import com.gg.busstation.viewmodel.AppViewModel
 import com.gg.busstation.viewmodel.HomeViewModel
 import com.gg.busstation.viewmodel.SearchViewModel
 import com.gg.busstation.viewmodel.SettingsViewModel
 import com.gg.busstation.viewmodel.StopViewModel
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 fun commonModule(): Module = module {
@@ -44,6 +46,7 @@ fun commonModule(): Module = module {
     single { SettingsManager(get()) }
     single { BusDataManager(get(), CompanyManager, get(), get(), get()) }
 
+    viewModel { AppViewModel(get()) }
     factory { HomeViewModel(get(), get(), get()) }
     factory { SearchViewModel(get(), get()) }
     factory { SettingsViewModel(get(), get()) }

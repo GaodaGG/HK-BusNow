@@ -7,12 +7,6 @@ import com.gg.busstation.data.model.CloudFeature
 import com.gg.busstation.data.repository.FeatureRepository
 import com.gg.busstation.data.repository.RouteRepository
 import com.gg.busstation.data.repository.StopRepository
-import com.gg.busstation.network.GeoJsonFeatureCollection
-import com.gg.busstation.network.KtorClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
-import kotlinx.serialization.json.Json
-
 class FeatureManager(
     private val featureRepository: FeatureRepository,
     private val stopRepository: StopRepository,
@@ -21,25 +15,40 @@ class FeatureManager(
     suspend fun syncFeatures() {
         val urls = listOf(BUS_DATA_URL, GMB_DATA_URL)
         val batchSize = 10000
-        val json = Json { ignoreUnknownKeys = true }
 
         for (url in urls) {
-            val responseText = KtorClient.client.get(url).bodyAsText()
-            val collection = json.decodeFromString<GeoJsonFeatureCollection>(responseText)
+            println("[FeatureManager] streaming $url")
+            var parsedFeatures = 0
+            var parsedStops = 0
+            var parsedRoutes = 0
+            var insertedFeatures = 0
+            var insertedStops = 0
+            var insertedRoutes = 0
 
             var batchFeatures = mutableListOf<FeatureEntity>()
             var batchStops = mutableListOf<StopEntity>()
             var batchRoutes = mutableListOf<RouteEntity>()
 
-            for (cloudFeature in collection.features) {
-                batchFeatures.add(cloudFeature.toFeatureEntity())
-                batchStops.add(cloudFeature.toStopEntity())
-                batchRoutes.add(cloudFeature.toRouteEntity())
+            streamGeoJsonFeatures(url) { cloudFeature ->
+                try {
+                    batchFeatures.add(cloudFeature.toFeatureEntity())
+                    batchStops.add(cloudFeature.toStopEntity())
+                    batchRoutes.add(cloudFeature.toRouteEntity())
+                    parsedFeatures++
+                    parsedStops++
+                    parsedRoutes++
+                } catch (e: Exception) {
+                    println("[FeatureManager] toEntity failed for feature: ${e.message}")
+                    return@streamGeoJsonFeatures
+                }
 
                 if (batchFeatures.size >= batchSize) {
                     featureRepository.insert(batchFeatures)
                     stopRepository.insert(batchStops)
                     routeRepository.insert(batchRoutes)
+                    insertedFeatures += batchFeatures.size
+                    insertedStops += batchStops.size
+                    insertedRoutes += batchRoutes.size
                     batchFeatures = mutableListOf()
                     batchStops = mutableListOf()
                     batchRoutes = mutableListOf()
@@ -50,7 +59,13 @@ class FeatureManager(
                 featureRepository.insert(batchFeatures)
                 stopRepository.insert(batchStops)
                 routeRepository.insert(batchRoutes)
+                insertedFeatures += batchFeatures.size
+                insertedStops += batchStops.size
+                insertedRoutes += batchRoutes.size
             }
+
+            println("[FeatureManager] parsed $parsedFeatures features, $parsedStops stops, $parsedRoutes routes from $url")
+            println("[FeatureManager] inserted $insertedFeatures features, $insertedStops stops, $insertedRoutes routes from $url")
         }
     }
 

@@ -35,9 +35,12 @@ object CompanyManager {
     }
 
     suspend fun saveCompanies(companyRepository: CompanyRepository) {
+        var count = 0
         CompanyEnum.entries.forEach {
             companyRepository.insert(it.toEntity())
+            count++
         }
+        println("[CompanyManager] inserted $count companies")
     }
 
     enum class CompanyEnum(
