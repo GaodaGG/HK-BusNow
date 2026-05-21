@@ -174,9 +174,10 @@ public class StopBottomSheetDialog extends BottomSheetDialogFragment {
 
         for (int i = 0; i < mStops.size(); i++) {
             Stop stop = mStops.get(i);
+            String fare = (stopFares != null && i < stopFares.length) ? stopFares[i] : null;
             StopItemData stopItemData = new StopItemData(String.valueOf(i + 1),
                     stop.getName(language),
-                    stopFares[i],
+                    fare,
                     route.routeSeq(),
                     companyCode,
                     route.id(),
