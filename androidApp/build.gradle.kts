@@ -50,7 +50,10 @@ android {
         create("config") {
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = file(System.getenv("CI_KEYSTORE_PATH") ?: keystoreProperties.getProperty("storeFile"))
+            storeFile =
+                file(
+                    System.getenv("CI_KEYSTORE_PATH") ?: keystoreProperties.getProperty("storeFile"),
+                )
             storePassword = keystoreProperties.getProperty("storePassword")
             enableV2Signing = true
             enableV3Signing = true
@@ -64,7 +67,7 @@ android {
             signingConfig = signingConfigs.getByName("config")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
         debug {

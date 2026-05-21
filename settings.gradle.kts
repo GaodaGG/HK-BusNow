@@ -22,6 +22,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "BusStation"
-include(":app")
+include(":androidApp")
 include(":shared")
 include(":desktopApp")
