@@ -22,7 +22,7 @@ keystore.properties
 *.stackdump
 
 # Local data / large files
-Data/
+/Data/
 
 # Claude local settings
 .claude/settings.local.json
