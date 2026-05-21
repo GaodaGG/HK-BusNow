@@ -27,6 +27,7 @@ import com.gg.busStation.ui.fragment.StopBottomSheetDialog;
 import com.gg.busStation.ui.layout.ListItemView;
 
 import java.util.List;
+import com.gg.busStation.function.AppExecutors;
 
 public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolder> {
     private static final DiffUtil.ItemCallback<ListItemData> DIFF_CALLBACK = new DiffUtil.ItemCallback<>() {
@@ -71,24 +72,37 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         ListItemView listItemView = new ListItemView(mActivity);
         listItemView.setForeground(AppCompatResources.getDrawable(mActivity, itemForegroundResId));
-        return new ViewHolder(listItemView);
+        
+        ViewHolder holder = new ViewHolder(listItemView);
+        
+        holder.itemView.setOnClickListener(view -> {
+            int position = holder.getBindingAdapterPosition();
+            if (position != RecyclerView.NO_POSITION) {
+                ListItemData listItemData = getItem(position);
+                new StopBottomSheetDialog(listItemData).show(mActivity.getSupportFragmentManager(), StopBottomSheetDialog.TAG);
+                AppExecutors.diskIO().execute(() -> 
+                    historyDAO.insert(listItemData.getRouteId(), listItemData.getRouteSeq(), false)
+                );
+            }
+        });
+
+        if (!isSearch) {
+            holder.itemView.findViewById(R.id.more_button).setOnClickListener(view -> {
+                int position = holder.getBindingAdapterPosition();
+                if (position != RecyclerView.NO_POSITION) {
+                    showMenu(view, getItem(position));
+                }
+            });
+            holder.itemView.findViewById(R.id.more_button).setForeground(AppCompatResources.getDrawable(mActivity, moreButtonForegroundResId));
+        }
+        
+        return holder;
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ListItemData listItemData = getItem(position);
         holder.getView().setData(listItemData);
-
-        holder.itemView.setOnClickListener(view -> {
-            new StopBottomSheetDialog(listItemData).show(mActivity.getSupportFragmentManager(), StopBottomSheetDialog.TAG);
-//            DataBaseManager.addRoutesHistory(listItemData.getCo(), listItemData.getStopNumber(), listItemData.getBound(), listItemData.getService_type());
-            historyDAO.insert(listItemData.getRouteId(), listItemData.getRouteSeq(), false);
-        });
-
-        if (!isSearch) {
-            holder.itemView.findViewById(R.id.more_button).setOnClickListener(view -> showMenu(view, listItemData));
-            holder.itemView.findViewById(R.id.more_button).setForeground(AppCompatResources.getDrawable(mActivity, moreButtonForegroundResId));
-        }
     }
 
 
@@ -112,19 +126,22 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.bus_menu_pin) {
-                historyDAO.pinHistory(routeId, routeSeq);
-
-                refreshList();
+                AppExecutors.diskIO().execute(() -> {
+                    historyDAO.pinHistory(routeId, routeSeq);
+                    AppExecutors.mainThread().execute(this::refreshList);
+                });
                 return true;
             } else if (itemId == R.id.bus_menu_unpin) {
-                historyDAO.unpinHistory(routeId, routeSeq);
-
-                refreshList();
+                AppExecutors.diskIO().execute(() -> {
+                    historyDAO.unpinHistory(routeId, routeSeq);
+                    AppExecutors.mainThread().execute(this::refreshList);
+                });
                 return true;
             } else if (itemId == R.id.bus_menu_delete) {
-                historyDAO.delete(routeId, routeSeq);
-
-                refreshList();
+                AppExecutors.diskIO().execute(() -> {
+                    historyDAO.delete(routeId, routeSeq);
+                    AppExecutors.mainThread().execute(this::refreshList);
+                });
                 return true;
             }
 
@@ -135,17 +152,21 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
     }
 
     public void refreshList() {
-        SQLiteDatabase database = DataBaseHelper.getInstance(mActivity).getDatabase();
-        FeatureDAO featureDAO = new FeatureDAOImpl(database);
-        List<Route> allHistory = historyDAO.getAllHistory();
-        List<ListItemData> data = BusDataManager.routesToListItemData(allHistory, featureDAO);
-        submitList(data);
-
-        if (data.isEmpty()) {
-            mActivity.findViewById(R.id.main_error_layout).setVisibility(View.VISIBLE);
-        } else {
-            mActivity.findViewById(R.id.main_error_layout).setVisibility(View.GONE);
-        }
+        AppExecutors.diskIO().execute(() -> {
+            SQLiteDatabase database = DataBaseHelper.getInstance(mActivity).getDatabase();
+            FeatureDAO featureDAO = new FeatureDAOImpl(database);
+            List<Route> allHistory = historyDAO.getAllHistory();
+            List<ListItemData> data = BusDataManager.routesToListItemData(allHistory, featureDAO);
+            
+            AppExecutors.mainThread().execute(() -> {
+                submitList(data);
+                if (data.isEmpty()) {
+                    mActivity.findViewById(R.id.main_error_layout).setVisibility(View.VISIBLE);
+                } else {
+                    mActivity.findViewById(R.id.main_error_layout).setVisibility(View.GONE);
+                }
+            });
+        });
     }
 
     @lombok.Getter

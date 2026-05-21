@@ -61,17 +61,17 @@ public class StopListAdapter extends ListAdapter<StopItemData, StopListAdapter.V
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         StopItemView view = new StopItemView(mActivity);
 
-        return new ViewHolder(view);
+        ViewHolder holder = new ViewHolder(view);
+        holder.stopItemView.findViewById(R.id.more_button).setForeground(moreButtonForeground);
+        holder.stopItemView.findViewById(R.id.more_button).setOnClickListener(v ->
+                showMenu(v, holder.stopItemView));
+        return holder;
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         StopItemData stopItemData = getItem(position);
-        ((StopItemView) holder.itemView).setData(stopItemData);
-
-        holder.stopItemView.findViewById(R.id.more_button).setOnClickListener(v ->
-                showMenu(v, holder.stopItemView));
-        holder.stopItemView.findViewById(R.id.more_button).setForeground(moreButtonForeground);
+        holder.stopItemView.setData(stopItemData);
     }
 
     private void showMenu(View moreButton, StopItemView stopItemView) {
