@@ -46,8 +46,8 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
     private final FragmentActivity mActivity;
     private final boolean isSearch;
     private final HistoryDAO historyDAO;
-    private final Drawable itemForeground;
-    private final Drawable moreButtonForeground;
+    private final int itemForegroundResId;
+    private final int moreButtonForegroundResId;
 
     public MainAdapter(FragmentActivity context, boolean isSearch) {
         super(DIFF_CALLBACK);
@@ -58,11 +58,11 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
         historyDAO = new HistoryDAOImpl(dbHelper.getDatabase());
 
         TypedArray typedArray = mActivity.getTheme().obtainStyledAttributes(new int[]{android.R.attr.selectableItemBackgroundBorderless});
-        itemForeground = typedArray.getDrawable(0);
+        itemForegroundResId = typedArray.getResourceId(0, 0);
         typedArray.recycle();
 
         TypedArray typedArray2 = mActivity.getTheme().obtainStyledAttributes(R.style.Theme_BusStation, new int[]{android.R.attr.selectableItemBackgroundBorderless});
-        moreButtonForeground = AppCompatResources.getDrawable(mActivity, typedArray2.getResourceId(0, 0));
+        moreButtonForegroundResId = typedArray2.getResourceId(0, 0);
         typedArray2.recycle();
     }
 
@@ -70,7 +70,7 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         ListItemView listItemView = new ListItemView(mActivity);
-        listItemView.setForeground(itemForeground);
+        listItemView.setForeground(AppCompatResources.getDrawable(mActivity, itemForegroundResId));
         return new ViewHolder(listItemView);
     }
 
@@ -87,7 +87,7 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
 
         if (!isSearch) {
             holder.itemView.findViewById(R.id.more_button).setOnClickListener(view -> showMenu(view, listItemData));
-            holder.itemView.findViewById(R.id.more_button).setForeground(moreButtonForeground);
+            holder.itemView.findViewById(R.id.more_button).setForeground(AppCompatResources.getDrawable(mActivity, moreButtonForegroundResId));
         }
     }
 

@@ -13,7 +13,6 @@
         android:id="@+id/list_item_layout"
         android:layout_width="match_parent"
         android:layout_height="88dp"
-        android:foreground="?attr/selectableItemBackgroundBorderless"
         tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
 
