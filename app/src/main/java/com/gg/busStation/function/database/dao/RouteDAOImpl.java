@@ -98,7 +98,7 @@ public class RouteDAOImpl implements RouteDAO {
 
             Cursor cursor = db.query(SQLConstants.routeDBName, new String[]{"routeId", "routeSeq"},
                     "routeId IN (" + placeholders + ")",
-                    args, null, null, null);
+                    args, "routeId, routeSeq", null, null);
 
             if (cursor.moveToFirst()) {
                 int idxRouteId = cursor.getColumnIndexOrThrow("routeId");
