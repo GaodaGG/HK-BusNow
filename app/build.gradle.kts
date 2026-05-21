@@ -104,6 +104,7 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.koin.android)
 
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
