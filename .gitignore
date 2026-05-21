@@ -26,3 +26,4 @@ Data/
 
 # Claude local settings
 .claude/settings.local.json
+.claude/skills/
