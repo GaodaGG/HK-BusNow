@@ -1,5 +1,6 @@
 *.iml
 .gradle
+.kotlin
 /local.properties
 /.idea
 .DS_Store
@@ -8,3 +9,20 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Module build outputs
+*/build/
+
+# Keystore files
+keystore.properties
+*.jks
+*.keystore
+
+# Crash dumps
+*.stackdump
+
+# Local data / large files
+Data/
+
+# Claude local settings
+.claude/settings.local.json
