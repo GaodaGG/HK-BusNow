@@ -51,6 +51,11 @@
     <string name="settings_dark_allways_on">長開</string>
     <string name="settings_dark_allways_off">長關</string>
     <string name="settings_dark_follow">跟系統</string>
+    <string name="settings_title_language">語言</string>
+    <string name="settings_language_system">跟系統</string>
+    <string name="settings_language_english">英文</string>
+    <string name="settings_language_simplified">簡體中文</string>
+    <string name="settings_language_traditional_hk">繁體中文（香港）</string>
 
     <!-- Data update settings -->
     <string name="settings_title_update_cycle">更新週期</string>

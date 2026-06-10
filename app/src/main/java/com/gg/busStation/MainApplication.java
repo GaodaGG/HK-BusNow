@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceManager;
 
 import com.gg.busStation.function.database.DataBaseHelper;
+import com.gg.busStation.function.LanguageManager;
 import com.gg.busStation.function.location.LocationHelper;
 
 public class MainApplication extends Application {
@@ -15,6 +16,7 @@ public class MainApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        LanguageManager.applySavedLocale(this);
         setDarkTheme();
         initData();
     }

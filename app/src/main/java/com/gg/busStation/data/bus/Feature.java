@@ -22,7 +22,6 @@ public final class Feature {
     private final double fullFare;
 
     private static final Locale LOCALE_EN = new Locale("en");
-    private static final Locale LOCALE_ZH_HK = new Locale("zh", "HK");
 
     public Feature(int routeId, String routeNameC, String routeNameS, String routeNameE,
                    int routeType, String serviceMode, int specialType, String companyCode,
@@ -47,38 +46,76 @@ public final class Feature {
     }
 
     public String getRouteName(String language) {
-        if (LOCALE_EN.getLanguage().equals(language)) {
+        if (isEnglish(language)) {
             return getRouteNameE();
         }
 
-        if (LOCALE_ZH_HK.getLanguage().equals(language)) {
+        if (isTraditionalChinese(language)) {
             return getRouteNameC();
         }
 
-        return getRouteNameS();
+        if (isChinese(language)) {
+            return getRouteNameS();
+        }
+
+        return getRouteNameE();
     }
 
     public String getStartName(String language) {
-        if (LOCALE_EN.getLanguage().equals(language)) {
+        if (isEnglish(language)) {
             return getLocStartNameE();
         }
 
-        if (LOCALE_ZH_HK.getLanguage().equals(language)) {
+        if (isTraditionalChinese(language)) {
             return getLocStartNameC();
         }
 
-        return getLocStartNameS();
+        if (isChinese(language)) {
+            return getLocStartNameS();
+        }
+
+        return getLocStartNameE();
     }
 
     public String getEndName(String language) {
-        if (LOCALE_EN.getLanguage().equals(language)) {
+        if (isEnglish(language)) {
             return getLocEndNameE();
         }
 
-        if (LOCALE_ZH_HK.getLanguage().equals(language)) {
+        if (isTraditionalChinese(language)) {
             return getLocEndNameC();
         }
 
-        return getLocEndNameS();
+        if (isChinese(language)) {
+            return getLocEndNameS();
+        }
+
+        return getLocEndNameE();
+    }
+
+    private static boolean isEnglish(String languageTag) {
+        return languageTag != null && LOCALE_EN.getLanguage().equals(Locale.forLanguageTag(languageTag).getLanguage());
+    }
+
+    private static boolean isChinese(String languageTag) {
+        return languageTag != null && "zh".equals(Locale.forLanguageTag(languageTag).getLanguage());
+    }
+
+    private static boolean isTraditionalChinese(String languageTag) {
+        if (languageTag == null) {
+            return false;
+        }
+
+        Locale locale = Locale.forLanguageTag(languageTag);
+        if (!"zh".equals(locale.getLanguage())) {
+            return false;
+        }
+
+        String script = locale.getScript();
+        String region = locale.getCountry();
+        return "Hant".equalsIgnoreCase(script)
+                || "HK".equalsIgnoreCase(region)
+                || "TW".equalsIgnoreCase(region)
+                || "MO".equalsIgnoreCase(region);
     }
 }

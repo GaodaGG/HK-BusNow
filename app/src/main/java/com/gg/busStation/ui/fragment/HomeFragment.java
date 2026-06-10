@@ -50,7 +50,7 @@ public class HomeFragment extends Fragment {
             HistoryDAO historyDAO = new HistoryDAOImpl(database);
             FeatureDAO featureDAO = new FeatureDAOImpl(database);
             List<Route> allHistory = historyDAO.getAllHistory();
-            List<ListItemData> data = BusDataManager.routesToListItemData(allHistory, featureDAO);
+            List<ListItemData> data = BusDataManager.routesToListItemData(requireContext(), allHistory, featureDAO);
             FragmentActivity activity = getActivity();
             if (activity != null) {
                 AppExecutors.mainThread().execute(() -> initView(data));

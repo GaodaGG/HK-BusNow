@@ -156,7 +156,7 @@ public class MainAdapter extends ListAdapter<ListItemData, MainAdapter.ViewHolde
             SQLiteDatabase database = DataBaseHelper.getInstance(mActivity).getDatabase();
             FeatureDAO featureDAO = new FeatureDAOImpl(database);
             List<Route> allHistory = historyDAO.getAllHistory();
-            List<ListItemData> data = BusDataManager.routesToListItemData(allHistory, featureDAO);
+            List<ListItemData> data = BusDataManager.routesToListItemData(mActivity, allHistory, featureDAO);
             
             AppExecutors.mainThread().execute(() -> {
                 submitList(data);

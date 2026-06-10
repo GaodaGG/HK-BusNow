@@ -51,6 +51,11 @@
     <string name="settings_dark_allways_on">总是开启</string>
     <string name="settings_dark_allways_off">总是关闭</string>
     <string name="settings_dark_follow">跟随系统</string>
+    <string name="settings_title_language">语言</string>
+    <string name="settings_language_system">跟随系统</string>
+    <string name="settings_language_english">英语</string>
+    <string name="settings_language_simplified">简体中文</string>
+    <string name="settings_language_traditional_hk">繁体中文（香港）</string>
 
     <!-- Data update settings -->
     <string name="settings_title_update_cycle">更新周期</string>

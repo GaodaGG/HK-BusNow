@@ -13,11 +13,12 @@
             android:key="settings_dark_theme"
             android:title="@string/settings_title_dark_theme" />
 
-<!--        TODO 语言切换-->
         <com.gg.busStation.ui.layout.preference.MenuPreference
-            android:defaultValue="auto"
+            android:defaultValue="system"
+            android:entries="@array/languageEntries"
+            android:entryValues="@array/languageValues"
             android:key="settings_language"
-            android:title="Application language"/>
+            android:title="@string/settings_title_language"/>
 
     </PreferenceCategory>
 

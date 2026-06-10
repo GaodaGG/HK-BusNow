@@ -22,6 +22,7 @@ import com.gg.busStation.data.layout.ListItemData;
 import com.gg.busStation.data.layout.StopItemData;
 import com.gg.busStation.databinding.DialogBusBinding;
 import com.gg.busStation.function.AppExecutors;
+import com.gg.busStation.function.LanguageManager;
 import com.gg.busStation.function.Tools;
 import com.gg.busStation.function.database.DataBaseHelper;
 import com.gg.busStation.function.database.dao.FareDAOImpl;
@@ -40,7 +41,6 @@ import com.google.android.material.divider.MaterialDividerItemDecoration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class StopBottomSheetDialog extends BottomSheetDialogFragment {
@@ -166,7 +166,7 @@ public class StopBottomSheetDialog extends BottomSheetDialogFragment {
             }
         }
 
-        String language = Locale.getDefault().getLanguage();
+        String language = LanguageManager.getDataLanguageTag(requireContext());
         Route route = routes.get(0);
 
         FareManager fareManager = new FareManager(db);

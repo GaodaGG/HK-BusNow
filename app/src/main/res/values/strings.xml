@@ -52,6 +52,11 @@
     <string name="settings_dark_allways_on">Always on</string>
     <string name="settings_dark_allways_off">Always off</string>
     <string name="settings_dark_follow">Follow system</string>
+    <string name="settings_title_language">Language</string>
+    <string name="settings_language_system">Follow system</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_simplified">Chinese (Simplified)</string>
+    <string name="settings_language_traditional_hk">Chinese (Traditional, HK)</string>
 
     <!-- Data update settings -->
     <string name="settings_title_update_cycle">Update cycle</string>

@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
@@ -19,6 +20,7 @@ import com.gg.busStation.R;
 import com.gg.busStation.databinding.DialogLoadingBinding;
 import com.gg.busStation.function.AppExecutors;
 import com.gg.busStation.function.BusDataManager;
+import com.gg.busStation.function.LanguageManager;
 import com.gg.busStation.ui.activity.AboutActivity;
 import com.gg.busStation.ui.activity.MainActivity;
 import com.gg.busStation.ui.layout.preference.MaterialSwitchPreference;
@@ -63,7 +65,14 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             return;
         }
 
-        settingsLanguage.setVisible(false);
+        settingsLanguage.setVisible(true);
+        settingsLanguage.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        settingsLanguage.setOnPreferenceChangeListener((preference, newValue) -> {
+            String languageTag = (String) newValue;
+            LanguageManager.applyLocale(languageTag);
+            requireActivity().recreate();
+            return true;
+        });
     }
 
     private void updateAppCyclePreference() {

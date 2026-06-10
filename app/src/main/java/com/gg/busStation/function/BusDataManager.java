@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -86,8 +85,8 @@ public class BusDataManager {
         return minutesRemaining;
     }
 
-    public static List<ListItemData> featuresToListItemData(List<Feature> features, RouteDAO routeDAO) {
-        String language = Locale.getDefault().getLanguage();
+    public static List<ListItemData> featuresToListItemData(Context context, List<Feature> features, RouteDAO routeDAO) {
+        String language = LanguageManager.getDataLanguageTag(context);
 
         List<Integer> routeIds = new ArrayList<>();
         for (Feature feature : features) {
@@ -140,8 +139,8 @@ public class BusDataManager {
         return companyCode;
     }
 
-    public static List<ListItemData> routesToListItemData(List<Route> routes, FeatureDAO featureDAO) {
-        String language = Locale.getDefault().getLanguage();
+    public static List<ListItemData> routesToListItemData(Context context, List<Route> routes, FeatureDAO featureDAO) {
+        String language = LanguageManager.getDataLanguageTag(context);
         List<ListItemData> data = new ArrayList<>();
 
         if (routes == null || routes.isEmpty()) {

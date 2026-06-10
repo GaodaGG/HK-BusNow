@@ -55,4 +55,14 @@ public class SettingsManager {
         String cycleD = sharedPreferences.getString("settings_update_data_cycle", String.valueOf(7));
         return Long.parseLong(cycleD) * 24 * 60 * 60 * 1000;
     }
+
+    public void setLanguageTag(String languageTag) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString("settings_language", languageTag);
+        editor.apply();
+    }
+
+    public String getLanguageTag() {
+        return sharedPreferences.getString("settings_language", LanguageManager.LANGUAGE_SYSTEM);
+    }
 }
