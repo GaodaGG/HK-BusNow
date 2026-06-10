@@ -34,4 +34,18 @@
         <item>off</item>
         <item>auto</item>
     </string-array>
+
+    <string-array name="languageEntries">
+        <item>@string/settings_language_system</item>
+        <item>@string/settings_language_english</item>
+        <item>@string/settings_language_simplified</item>
+        <item>@string/settings_language_traditional_hk</item>
+    </string-array>
+
+    <string-array name="languageValues">
+        <item>system</item>
+        <item>en</item>
+        <item>zh</item>
+        <item>zh-HK</item>
+    </string-array>
 </resources>
